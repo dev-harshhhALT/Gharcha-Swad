@@ -1,0 +1,17 @@
+{
+  "name": "Gharcha Swad - Authentic Marathi Kitchen",
+  "short_name": "Gharcha Swad",
+  "description": "Fresh home-cooked Marathi dishes delivered to your doorstep.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/placeholder.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
