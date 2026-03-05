@@ -1,6 +1,4 @@
-import { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { gsap } from 'gsap';
 import { MenuItem } from '@/types';
 import { useLanguage } from '@/hooks/useLanguage';
 
@@ -13,50 +11,6 @@ interface MenuCardProps {
 
 export const MenuCard = ({ item, index, onAdd }: MenuCardProps) => {
   const { t } = useLanguage();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const button = buttonRef.current;
-    if (!button || !item.available) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const { left, top, width, height } = button.getBoundingClientRect();
-      const x = e.clientX - left - width / 2;
-      const y = e.clientY - top - height / 2;
-
-      gsap.to(button, {
-        x: x * 0.2,
-        y: y * 0.2,
-        duration: 0.3,
-        ease: 'power2.out',
-      });
-
-      if (textRef.current) {
-        gsap.to(textRef.current, {
-          x: x * 0.1,
-          y: y * 0.1,
-          duration: 0.3,
-          ease: 'power2.out',
-        });
-      }
-    };
-
-    const handleMouseLeave = () => {
-      gsap.to(button, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-      if (textRef.current) {
-        gsap.to(textRef.current, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-      }
-    };
-
-    button.addEventListener('mousemove', handleMouseMove);
-    button.addEventListener('mouseleave', handleMouseLeave);
-
-    return () => {
-      button.removeEventListener('mousemove', handleMouseMove);
-      button.removeEventListener('mouseleave', handleMouseLeave);
-    };
-  }, [item.available]);
 
   return (
     <motion.div
@@ -91,9 +45,9 @@ export const MenuCard = ({ item, index, onAdd }: MenuCardProps) => {
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -skew-x-12 translate-x-[-200%] group-hover:animate-[sheen_1s_ease-in-out] z-10 pointer-events-none" />
 
         <img
-          src={item.imageBase64 || `/api/menu/${item.id}/image`}
+          src={item.imageUrl || item.imageBase64 || `/api/menu/${item.id}/image`}
           alt={item.nameEnglish}
-          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${!item.available ? 'grayscale opacity-70' : ''}`}
+          className={`relative z-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${!item.available ? 'grayscale opacity-70' : ''}`}
           loading="lazy"
           onError={(e) => {
             (e.target as HTMLImageElement).src = '/placeholder.svg';
@@ -137,18 +91,17 @@ export const MenuCard = ({ item, index, onAdd }: MenuCardProps) => {
         </p>
 
         <button
-          ref={buttonRef}
           onClick={() => item.available && onAdd(item)}
           disabled={!item.available}
           className={`relative w-full py-3.5 rounded-xl font-bold text-sm overflow-hidden transition-all duration-300 group/btn ${!item.available
             ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed border border-gray-200 dark:border-gray-700'
             : item.category === 'special'
-              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40'
-              : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-lg shadow-gray-900/20 hover:shadow-gray-900/40 dark:shadow-white/10 dark:hover:shadow-white/20'
+              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover-scale-up'
+              : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-lg shadow-gray-900/20 hover:shadow-gray-900/40 dark:shadow-white/10 dark:hover:shadow-white/20 hover-scale-up'
             }`}
           data-testid="add-to-cart-btn"
         >
-          <span ref={textRef} className="relative z-10 inline-block">
+          <span className="relative z-10 inline-block">
             {!item.available ? 'Not Available' : t('addToCart')}
           </span>
         </button>

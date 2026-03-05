@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChefHat, Package, LogOut, Trash2, Store, Power, Edit2, Search, Plus, X, Image as ImageIcon, DollarSign, BarChart2 } from 'lucide-react';
+import { ChefHat, Package, LogOut, Trash2, Store, Power, Edit2, Search, Plus, X, Image as ImageIcon, DollarSign, BarChart2, MessageSquare } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useToast } from '@/components/Toast';
 import { Modal } from '@/components/Modal';
@@ -75,6 +75,8 @@ export default function AdminDashboard() {
   const [category, setCategory] = useState('none');
   const [description, setDescription] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageInputMode, setImageInputMode] = useState<'file' | 'url'>('file');
 
   // New State for Search and Edit
   const [searchQuery, setSearchQuery] = useState('');
@@ -339,6 +341,8 @@ export default function AdminDashboard() {
     setPrice(item.price.toString());
     setCategory(item.category);
     setDescription(item.description || ''); // Handle optional description
+    setImageUrl(item.imageUrl || '');
+    setImageInputMode(item.imageUrl ? 'url' : 'file');
     setImageFile(null); // Reset file input
     setIsModalOpen(true);
   }
@@ -363,6 +367,8 @@ export default function AdminDashboard() {
     setCategory('none');
     setDescription('');
     setImageFile(null);
+    setImageUrl('');
+    setImageInputMode('file');
   }
 
   async function handleToggleAvailability(item: MenuItem) {
@@ -428,7 +434,7 @@ export default function AdminDashboard() {
     try {
       let imageBase64: string | undefined;
 
-      if (imageFile) {
+      if (imageInputMode === 'file' && imageFile) {
         imageBase64 = await fileToBase64(imageFile);
       }
 
@@ -452,7 +458,10 @@ export default function AdminDashboard() {
           description,
           price: parseFloat(price),
           category,
-          ...(imageBase64 && { imageBase64 }), // Only send if new image
+          imageBase64: imageInputMode === 'file' ? imageBase64 : undefined,
+          imageUrl: imageInputMode === 'url' ? imageUrl : '',
+          removeImage: (imageInputMode === 'file' && !imageFile && !imageBase64 && editingItem) ? true : undefined,
+          isSpecial: category === 'special',
           available: editingItem ? editingItem.available : true,
         }),
       });
@@ -582,6 +591,14 @@ export default function AdminDashboard() {
             >
               <BarChart2 size={18} />
               Reports
+            </button>
+
+            <button
+              onClick={() => router.push('/admin/feedback')}
+              className="bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-xl font-bold transition hover:bg-gray-50 dark:hover:bg-gray-600 border border-gray-200 dark:border-gray-600 flex items-center gap-2 text-sm shadow-sm"
+            >
+              <MessageSquare size={18} />
+              Feedback
             </button>
 
             <button
@@ -728,7 +745,7 @@ export default function AdminDashboard() {
                     <div className="flex gap-4">
                       <div className="w-24 h-24 rounded-xl overflow-hidden relative shadow-inner bg-gray-100 dark:bg-gray-700 shrink-0">
                         <img
-                          src={item.imageBase64 || `/api/menu/${item.id}/image`}
+                          src={item.imageUrl || item.imageBase64 || `/api/menu/${item.id}/image`}
                           alt={item.nameEnglish}
                           className={`w-full h-full object-cover transition-transform group-hover:scale-110 ${!item.available ? 'grayscale' : ''}`}
                           onError={(e) => (e.target as HTMLImageElement).src = '/placeholder.png'}
@@ -740,13 +757,13 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h3 className="font-bold text-lg text-gray-900 dark:text-white truncate pr-2">
+                      <div className="flex-1 min-w-0 w-full overflow-hidden">
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-bold text-lg text-gray-900 dark:text-white truncate">
                               {item.nameEnglish}
                             </h3>
-                            <p className="text-primary-600 dark:text-primary-400 text-sm font-medium">
+                            <p className="text-primary-600 dark:text-primary-400 text-sm font-medium truncate">
                               {item.nameMarathi}
                             </p>
                           </div>
@@ -889,24 +906,64 @@ export default function AdminDashboard() {
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
-              Dish Image
-            </label>
-            <div className="flex items-center gap-4">
-              <div className="h-20 w-20 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden">
-                {imageFile ? (
-                  <img src={URL.createObjectURL(imageFile)} alt="Preview" className="h-full w-full object-cover" />
-                ) : (
-                  <ImageIcon className="text-gray-400" />
-                )}
+            <div className="flex justify-between items-center mb-2">
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300">
+                Dish Image
+              </label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setImageInputMode('file')}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${imageInputMode === 'file' ? 'bg-primary-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                >
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageInputMode('url')}
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${imageInputMode === 'url' ? 'bg-primary-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                >
+                  URL
+                </button>
               </div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
-              />
             </div>
+
+            {imageInputMode === 'file' ? (
+              <div className="flex items-center gap-4">
+                <div className="h-20 w-20 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden shrink-0">
+                  {imageFile ? (
+                    <img src={URL.createObjectURL(imageFile)} alt="Preview" className="h-full w-full object-cover" />
+                  ) : editingItem?.imageBase64 ? (
+                    <img src={editingItem.imageBase64} alt="Current" className="h-full w-full object-cover" />
+                  ) : (
+                    <ImageIcon className="text-gray-400" />
+                  )}
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+                />
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <div className="h-20 w-20 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden shrink-0">
+                  {imageUrl || (editingItem && editingItem.imageUrl) ? (
+                    <img src={imageUrl || editingItem?.imageUrl || ''} alt="Preview" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = '/placeholder.png' }} />
+                  ) : (
+                    <ImageIcon className="text-gray-400" />
+                  )}
+                </div>
+                <input
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://example.com/image.jpg"
+                  className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 dark:bg-gray-800 dark:text-white transition-all font-medium"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex gap-4 pt-4">

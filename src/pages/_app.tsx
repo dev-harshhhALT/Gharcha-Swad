@@ -7,6 +7,7 @@ import { ToastProvider } from '@/components/Toast';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { CustomCursor } from '@/components/CustomCursor';
+import { FeedbackWidget } from '@/components/FeedbackWidget';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +49,7 @@ export default function App({ Component, pageProps }: AppProps) {
             <div className="bg-noise" />
             <CustomCursor />
             <Component {...pageProps} />
+            <FeedbackWidget />
           </SmoothScroll>
         </ErrorBoundary>
       </ToastProvider>
