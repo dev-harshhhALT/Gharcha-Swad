@@ -57,3 +57,11 @@ Thumbs.db
 /test-results
 /playwright-report
 QUICKSTART.md
+
+# Temporary / Utility scripts
+/seed_*.js
+/fetch_*.js
+/download_*.js
+/_scripts/
+/beverage_images/
+*.log
