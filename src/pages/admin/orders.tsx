@@ -230,8 +230,8 @@ export default function AdminOrders() {
                     key={reason}
                     onClick={() => setSelectedReason(reason)}
                     className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium border-2 transition-all ${selectedReason === reason
-                        ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
-                        : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300'
+                      ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300'
                       }`}
                   >
                     {reason}

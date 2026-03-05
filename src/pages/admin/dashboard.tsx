@@ -532,8 +532,8 @@ export default function AdminDashboard() {
         {/* Header with Logout */}
         <header className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg transform rotate-[-6deg]">
-              <ChefHat size={24} className="text-white" />
+            <div className="w-14 h-14 flex items-center justify-center transform rotate-[-6deg] hover:rotate-0 transition-transform">
+              <img src="/logo-circle.png" alt="Gharcha Swad Admin" className="w-full h-full object-contain drop-shadow-xl rounded-xl" />
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-gray-900 dark:text-white leading-tight">
@@ -774,8 +774,8 @@ export default function AdminDashboard() {
                       <button
                         onClick={() => handleToggleAvailability(item)}
                         className={`flex-1 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-colors ${item.available
-                            ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40'
-                            : 'bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/20 dark:hover:bg-green-900/40'
+                          ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40'
+                          : 'bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/20 dark:hover:bg-green-900/40'
                           }`}
                       >
                         <Power size={14} />

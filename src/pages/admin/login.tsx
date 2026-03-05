@@ -65,9 +65,9 @@ export default function AdminLogin() {
           {/* Logo/Icon */}
           <div className="flex justify-center mb-8">
             <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary-500 to-orange-500 rounded-2xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity" />
-              <div className="relative w-20 h-20 bg-gradient-to-br from-gray-900 to-black rounded-2xl flex items-center justify-center border border-white/10 shadow-xl">
-                <AnimatedUser size={36} className="text-primary-400" />
+              <div className="absolute inset-0 bg-gradient-to-r from-primary-500 to-orange-500 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity" />
+              <div className="relative w-28 h-28 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-500">
+                <img src="/logo-circle.png" alt="Gharcha Swad" className="w-full h-full object-contain drop-shadow-2xl rounded-full" />
               </div>
             </div>
           </div>

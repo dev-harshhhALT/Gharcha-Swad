@@ -254,8 +254,8 @@ export default function AdminExpenses() {
                 key={cat}
                 onClick={() => setFilterCategory(cat)}
                 className={`px-4 py-2 rounded-xl font-bold text-sm capitalize whitespace-nowrap transition-all ${filterCategory === cat
-                    ? 'bg-gray-900 dark:bg-white text-white dark:text-black shadow-lg'
-                    : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  ? 'bg-gray-900 dark:bg-white text-white dark:text-black shadow-lg'
+                  : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
               >
                 {cat}

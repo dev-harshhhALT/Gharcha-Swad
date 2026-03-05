@@ -11,7 +11,7 @@ interface SEOProps {
 export const SEO = ({
   title = "Gharcha Swad - Authentic Marathi Kitchen",
   description = "Experience the taste of home with Gharcha Swad. Fresh, authentic Marathi dishes delivered to your doorstep. Thalis, specials, snacks, and more.",
-  image = "/icon-512x512.png",
+  image = "/logo.png",
   type = "website"
 }: SEOProps) => {
   const router = useRouter();
