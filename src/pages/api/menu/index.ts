@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { z } from 'zod';
 import connectDB from '@/lib/mongo';
 import MenuItemModel from '@/models/MenuItem';
+import cache from '@/lib/cache';
 import { getShopSettings } from '@/models/ShopSettings';
 import { requireAdmin } from '@/middleware/auth';
 import { checkRateLimit, menuPublicRateLimit, menuAdminRateLimit } from '@/middleware/rateLimit';
@@ -33,6 +34,7 @@ const CreateMenuItemSchema = z.object({
   category: z.enum(['dinner', 'snack', 'beverage', 'Thali', 'special', 'none']),
   available: z.boolean().default(true),
   imageBase64: z.string().optional(),
+  imageUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   isSpecial: z.boolean().optional().default(false),
 });
 
@@ -65,10 +67,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
  * Returns all menu items
  */
 async function handleGet(req: NextApiRequest, res: NextApiResponse) {
-  // Cache for 1 minute, stale-while-revalidate for 5 minutes
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  // Browser/CDN cache: 30s fresh, 5 min stale-while-revalidate
+  res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
 
   try {
+    // Build a cache key from query params
+    const cacheKey = `menu:${JSON.stringify(req.query)}`;
+    const cached = cache.get<any>(cacheKey);
+    if (cached) {
+      return res.status(200).json(cached);
+    }
+
     await connectDB();
 
     const { category, available, page, limit } = req.query;
@@ -114,7 +123,7 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
       imageUrl: item.imageUrl || (item.imageBase64 ? `/api/menu/${item._id}/image` : null)
     }));
 
-    return res.status(200).json({
+    const responseData = {
       success: true,
       shopClosed: !shopSettings.isOpen,
       closedMessage: shopSettings.closedMessage,
@@ -125,7 +134,12 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
         page: pageNum,
         limit: limitNum,
       } : undefined,
-    });
+    };
+
+    // Cache for 30 seconds
+    cache.set(cacheKey, responseData, 30);
+
+    return res.status(200).json(responseData);
   } catch (error: any) {
     console.error('Menu fetch error:', error);
     return res.status(500).json({ error: 'Failed to fetch menu' });

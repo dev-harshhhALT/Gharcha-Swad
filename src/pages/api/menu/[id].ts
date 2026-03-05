@@ -32,6 +32,7 @@ const UpdateMenuItemSchema = z.object({
   category: z.enum(['dinner', 'snack', 'beverage', 'Thali', 'special', 'none']).optional(),
   available: z.boolean().optional(),
   imageBase64: z.string().optional(),
+  imageUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   removeImage: z.boolean().optional(),
   isSpecial: z.boolean().optional(),
 });
